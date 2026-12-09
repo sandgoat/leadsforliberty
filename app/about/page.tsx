@@ -89,6 +89,17 @@ export default function AboutPage() {
                 every business we work with the way we'd want our own treated:
                 no inquiry left behind.
               </p>
+              <p className="text-iron leading-relaxed">
+                Our founder also publishes{" "}
+                <a
+                  href="https://austinareametalroofers.com/"
+                  className="font-semibold text-liberty-blue underline hover:text-independence-red"
+                >
+                  Austin Area Metal Roofers
+                </a>
+                , a free guide to the metal roofing contractors serving Greater
+                Austin.
+              </p>
               <div className="flex flex-wrap gap-3 pt-2">
                 {["Liberty Hill Based", "No Contracts", "First Month Free", "Done-for-You Setup"].map((badge) => (
                   <span
