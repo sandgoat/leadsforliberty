@@ -11,6 +11,8 @@ type ContactBody = {
   smsConsent?: boolean;
 };
 
+const LEAD_COOKIE = 'lfl_lead_sent';
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
@@ -127,7 +129,11 @@ function isFormPost(request: Request): boolean {
  */
 async function handleFormPost(request: Request): Promise<Response> {
   const origin = new URL(request.url).origin;
-  const redirectTo = (query: string) => Response.redirect(new URL(`/contact?${query}#contact-form`, origin), 303);
+  const redirectTo = (query: string, headers: Record<string, string> = {}) =>
+    new Response(null, {
+      status: 303,
+      headers: { Location: new URL(`/contact?${query}#contact-form`, origin).toString(), ...headers },
+    });
 
   let body: ContactBody;
   try {
@@ -155,7 +161,9 @@ async function handleFormPost(request: Request): Promise<Response> {
   try {
     const result = await createGhlContact(body);
     if (!result.ok) return redirectTo('error=server');
-    return redirectTo('sent=1');
+    // One-time marker so /contact counts the lead only after a real submit,
+    // not whenever someone opens a link with ?sent=1 in it.
+    return redirectTo('sent=1', { 'Set-Cookie': `${LEAD_COOKIE}=1; Max-Age=120; Path=/contact; SameSite=Lax` });
   } catch (err) {
     console.error('[contact] unexpected error', err);
     return redirectTo('error=server');

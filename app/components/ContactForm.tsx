@@ -20,16 +20,21 @@ export default function ContactForm({ sent = false, initialError = null }: { sen
   const [status, setStatus] = useState<Status>(sent ? 'success' : initialError ? 'error' : 'idle');
   const [error, setError] = useState<string | null>(initialError);
 
-  // A no-JS post landed here as /contact?sent=1. Count the lead once, then drop
-  // the flag from the address bar so a refresh does not count it again.
+  // A no-JS post landed here as /contact?sent=1 or ?error=... Count the lead
+  // only if /api/contact set its one-time cookie (so an opened link does not
+  // count), clear it, and drop the flags so a refresh does not repeat either.
   useEffect(() => {
-    if (!sent) return;
+    if (!sent && !initialError) return;
+    if (sent && document.cookie.split('; ').includes('lfl_lead_sent=1')) {
+      document.cookie = 'lfl_lead_sent=; Max-Age=0; Path=/contact; SameSite=Lax';
+      trackGenerateLead('contact');
+    }
     const url = new URL(window.location.href);
-    if (url.searchParams.get('sent') !== '1') return;
-    trackGenerateLead('contact');
+    if (!url.searchParams.has('sent') && !url.searchParams.has('error')) return;
     url.searchParams.delete('sent');
+    url.searchParams.delete('error');
     window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
-  }, [sent]);
+  }, [sent, initialError]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
