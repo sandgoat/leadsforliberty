@@ -140,6 +140,12 @@ export default function PrivacyPolicyPage() {
                 url: "https://resend.com/legal/privacy-policy",
               },
               {
+                name: "GoHighLevel (GHL)",
+                purpose: "CRM and SMS messaging for our client services, and texts we send to people who agreed to receive them. Our website does not send your form details to GoHighLevel",
+                data: "Name, email, phone, business name, lead status",
+                url: "https://www.gohighlevel.com/privacy-policy",
+              },
+              {
                 name: "Google Analytics / Google LLC",
                 purpose: "Website analytics and performance measurement",
                 data: "Anonymized usage data, IP address (anonymized), behavioral data",
