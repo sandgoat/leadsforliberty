@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarBlank, Phone, EnvelopeSimple } from "@phosphor-icons/react/dist/ssr";
-import GhlCalendar from "@/app/components/GhlCalendar";
+import ContactForm from "@/app/components/ContactForm";
 
 export const metadata: Metadata = {
   title: "Book Your Free 30-Minute Walkthrough",
   description:
-    "Book a free 30-minute walkthrough and see how every call, text, email, and DM your business gets can become a booked appointment. First month free.",
+    "Request a free 30-minute walkthrough and see how every call, text, email, and DM your business gets can become a booked appointment. First month free.",
 };
 
-// Live GoHighLevel booking calendar (white-label embed from Share > Embed).
-const GHL_CALENDAR = {
-  src: "https://links.leadsforliberty.com/widget/booking/KDTqWkMpAXsFvBedURDX",
-  embedId: "KDTqWkMpAXsFvBedURDX_1782750690350",
-  scriptSrc: "https://links.leadsforliberty.com/js/form_embed.js",
-};
+// Optional self-serve scheduling page (e.g. a Cal.com or Google Calendar
+// appointment page). Leave empty to show only the request-a-call form; when set,
+// a "Pick a time on our calendar" button appears above the form.
+const BOOKING_URL: string = "";
 
 export default function BookPage() {
   return (
@@ -116,94 +114,95 @@ export default function BookPage() {
         </div>
       </section>
 
-      {/* ── Calendar Booking Widget ───────────────────────────────────────── */}
+      {/* ── Request a Call ────────────────────────────────────────────────── */}
       <section
-        aria-labelledby="calendar-heading"
+        aria-labelledby="request-heading"
         className="py-14 px-4 sm:px-6 lg:px-8"
         style={{ background: "#ffffff" }}
       >
         <div className="mx-auto max-w-3xl">
           <h2
-            id="calendar-heading"
-            className="section-heading centered mb-8"
+            id="request-heading"
+            className="section-heading centered mb-4"
           >
-            Pick a Time That Works for You
+            Request Your Walkthrough
           </h2>
+          <p
+            className="text-center text-base mb-8 mx-auto max-w-xl"
+            style={{ color: "var(--iron)", fontFamily: "var(--font-sans)" }}
+          >
+            Tell us a good time to talk. We&apos;ll reply by email or phone to confirm it,
+            typically within 2 hours during business hours.
+          </p>
 
-          {/*
-            GHL CALENDAR EMBED:
-            Replace the div below with your GoHighLevel calendar embed code.
-            Example:
-            <script src="https://link.msgsndr.com/js/form_embed.js" type="text/javascript"></script>
-            <iframe
-              src="https://api.leadconnectorhq.com/widget/booking/YOUR_CALENDAR_ID"
-              style={{ width: '100%', border: 'none', overflow: 'hidden' }}
-              scrolling="no"
-              id="YOUR_CALENDAR_ID"
-            />
-            <script>
-              window.addEventListener("message", function(event) {
-                if (event.data && event.data.action === "booking-widget-resize") {
-                  document.getElementById("YOUR_CALENDAR_ID").style.height = event.data.height + "px";
-                }
-              }, false);
-            </script>
-          */}
-
-          {GHL_CALENDAR.src ? (
-            <GhlCalendar
-              src={GHL_CALENDAR.src}
-              embedId={GHL_CALENDAR.embedId}
-              scriptSrc={GHL_CALENDAR.scriptSrc}
-              title="Book your free walkthrough"
-            />
-          ) : (
-            <div
-              id="booking-widget"
-              className="rounded-xl flex items-center justify-center min-h-[480px] text-center px-6"
-              style={{
-                border: "2px dashed rgba(10,42,102,0.20)",
-                background: "var(--parchment-50, #fefdfb)",
-              }}
-              aria-label="Booking calendar"
-            >
-              <div>
-                <CalendarBlank
-                  size={44}
-                  weight="regular"
-                  aria-hidden="true"
-                  style={{ color: "var(--liberty-blue)", display: "block", margin: "0 auto 1rem" }}
-                />
-                <p
-                  className="text-base font-medium mb-2"
-                  style={{ color: "var(--liberty-blue)", fontFamily: "var(--font-sans)" }}
-                >
-                  Calendar coming soon
-                </p>
-                <p
-                  className="text-sm"
-                  style={{ color: "#6b7280", fontFamily: "var(--font-sans)" }}
-                >
-                  In the meantime,{" "}
-                  <a
-                    href="tel:+15593496165"
-                    className="font-semibold underline"
-                    style={{ color: "var(--liberty-blue)" }}
-                  >
-                    call us at (559) 349-6165
-                  </a>{" "}
-                  or email{" "}
-                  <a
-                    href="mailto:hello@leadsforliberty.com"
-                    className="font-semibold underline"
-                    style={{ color: "var(--liberty-blue)" }}
-                  >
-                    hello@leadsforliberty.com
-                  </a>.
-                </p>
-              </div>
+          {BOOKING_URL ? (
+            <div className="text-center mb-8">
+              <a
+                href={BOOKING_URL}
+                className="btn-primary"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <CalendarBlank size={20} weight="regular" aria-hidden="true" />
+                Pick a time on our calendar
+              </a>
+              <p
+                className="text-sm mt-4"
+                style={{ color: "#6b7280", fontFamily: "var(--font-sans)" }}
+              >
+                Or send a request below and we&apos;ll set a time with you.
+              </p>
             </div>
-          )}
+          ) : null}
+
+          <div
+            className="rounded-xl p-5 sm:p-8"
+            style={{
+              border: "1px solid rgba(10,42,102,0.15)",
+              background: "var(--parchment-50, #fefdfb)",
+            }}
+          >
+            <ContactForm
+              formLabel="Request a walkthrough call"
+              messageLabel="When is a good time to call, and what should we know?"
+              messagePlaceholder="e.g. Weekday mornings work best. We run a 3-truck HVAC company and miss a lot of calls while on jobs..."
+              submitLabel="Request My Call →"
+              successHeading="Request received."
+              successNote={
+                <>
+                  We&apos;ll reply to confirm a time, typically within 2 hours during business
+                  hours. Need us sooner? Call{" "}
+                  <a href="tel:+15593496165" className="font-semibold underline">
+                    (559) 349-6165
+                  </a>
+                  .
+                </>
+              }
+            />
+          </div>
+
+          <p
+            className="text-sm text-center mt-6"
+            style={{ color: "#6b7280", fontFamily: "var(--font-sans)" }}
+          >
+            Rather skip the form? Call{" "}
+            <a
+              href="tel:+15593496165"
+              className="font-semibold underline"
+              style={{ color: "var(--liberty-blue)" }}
+            >
+              (559) 349-6165
+            </a>{" "}
+            or email{" "}
+            <a
+              href="mailto:hello@leadsforliberty.com"
+              className="font-semibold underline break-all"
+              style={{ color: "var(--liberty-blue)" }}
+            >
+              hello@leadsforliberty.com
+            </a>
+            .
+          </p>
         </div>
       </section>
 

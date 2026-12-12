@@ -221,15 +221,23 @@ export default async function ContactPage({
                     className="text-sm"
                     style={{ color: "rgba(255,255,255,0.65)", fontFamily: "var(--font-sans)" }}
                   >
-                    Skip the form and{" "}
+                    Call us at{" "}
+                    <a
+                      href="tel:+15593496165"
+                      className="font-semibold underline"
+                      style={{ color: "var(--eagle-gold)" }}
+                    >
+                      (559) 349-6165
+                    </a>{" "}
+                    or{" "}
                     <a
                       href="/book"
                       className="font-semibold underline"
                       style={{ color: "var(--eagle-gold)" }}
                     >
-                      book a free 30-minute walkthrough
-                    </a>{" "}
-                    directly on our calendar.
+                      request a free 30-minute walkthrough
+                    </a>
+                    .
                   </p>
                 </div>
               </div>
