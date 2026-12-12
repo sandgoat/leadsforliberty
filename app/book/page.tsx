@@ -20,13 +20,13 @@ export default function BookPage() {
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <section
         aria-labelledby="book-hero-heading"
-        style={{ background: "var(--liberty-blue)" }}
+        style={{ background: "var(--color-liberty-blue)" }}
         className="py-20 px-4 sm:px-6 lg:px-8 text-center"
       >
         <div className="mx-auto max-w-2xl">
           <p
             className="text-sm font-semibold uppercase tracking-widest mb-4"
-            style={{ color: "var(--eagle-gold)", fontFamily: "var(--font-sans)" }}
+            style={{ color: "var(--color-eagle-gold)", fontFamily: "var(--font-sans)" }}
           >
             First Month Free · No Contracts · No Obligation
           </p>
@@ -52,7 +52,7 @@ export default function BookPage() {
       <section
         aria-labelledby="expect-heading"
         className="py-14 px-4 sm:px-6 lg:px-8"
-        style={{ background: "var(--parchment)" }}
+        style={{ background: "var(--color-parchment)" }}
       >
         <div className="mx-auto max-w-3xl">
           <h2
@@ -86,8 +86,8 @@ export default function BookPage() {
                 <div
                   className="shrink-0 w-12 h-12 rounded-full flex items-center justify-center text-sm font-bold"
                   style={{
-                    background: "var(--liberty-blue)",
-                    color: "var(--eagle-gold)",
+                    background: "var(--color-liberty-blue)",
+                    color: "var(--color-eagle-gold)",
                     fontFamily: "var(--font-sans)",
                   }}
                   aria-hidden="true"
@@ -97,13 +97,13 @@ export default function BookPage() {
                 <div>
                   <h3
                     className="font-semibold mb-1 text-base"
-                    style={{ color: "var(--liberty-blue)", fontFamily: "var(--font-sans)" }}
+                    style={{ color: "var(--color-liberty-blue)", fontFamily: "var(--font-sans)" }}
                   >
                     {step.heading}
                   </h3>
                   <p
                     className="text-sm leading-relaxed"
-                    style={{ color: "var(--iron)", fontFamily: "var(--font-sans)" }}
+                    style={{ color: "var(--color-iron)", fontFamily: "var(--font-sans)" }}
                   >
                     {step.body}
                   </p>
@@ -129,7 +129,7 @@ export default function BookPage() {
           </h2>
           <p
             className="text-center text-base mb-8 mx-auto max-w-xl"
-            style={{ color: "var(--iron)", fontFamily: "var(--font-sans)" }}
+            style={{ color: "var(--color-iron)", fontFamily: "var(--font-sans)" }}
           >
             Tell us a good time to talk. We&apos;ll reply by email or phone to confirm it,
             typically within 2 hours during business hours.
@@ -164,6 +164,7 @@ export default function BookPage() {
           >
             <ContactForm
               formLabel="Request a walkthrough call"
+              leadFormName="book"
               messageLabel="When is a good time to call, and what should we know?"
               messagePlaceholder="e.g. Weekday mornings work best. We run a 3-truck HVAC company and miss a lot of calls while on jobs..."
               submitLabel="Request My Call →"
@@ -189,7 +190,7 @@ export default function BookPage() {
             <a
               href="tel:+15593496165"
               className="font-semibold underline"
-              style={{ color: "var(--liberty-blue)" }}
+              style={{ color: "var(--color-liberty-blue)" }}
             >
               (559) 349-6165
             </a>{" "}
@@ -197,7 +198,7 @@ export default function BookPage() {
             <a
               href="mailto:hello@leadsforliberty.com"
               className="font-semibold underline break-all"
-              style={{ color: "var(--liberty-blue)" }}
+              style={{ color: "var(--color-liberty-blue)" }}
             >
               hello@leadsforliberty.com
             </a>
@@ -210,14 +211,14 @@ export default function BookPage() {
       <section
         aria-labelledby="contact-alt-heading"
         className="py-12 px-4 sm:px-6 lg:px-8 text-center"
-        style={{ background: "var(--parchment)", borderTop: "1px solid var(--parchment-300, #f0e9d3)" }}
+        style={{ background: "var(--color-parchment)", borderTop: "1px solid var(--parchment-300, #f0e9d3)" }}
       >
         <div className="mx-auto max-w-xl">
           <h2
             id="contact-alt-heading"
             className="mb-6"
             style={{
-              color: "var(--liberty-blue)",
+              color: "var(--color-liberty-blue)",
               fontFamily: "var(--font-serif)",
               fontSize: "1.5rem",
             }}
@@ -228,7 +229,7 @@ export default function BookPage() {
             <a
               href="tel:+15593496165"
               className="flex items-center gap-3 text-lg font-semibold"
-              style={{ color: "var(--liberty-blue)", fontFamily: "var(--font-sans)", textDecoration: "none" }}
+              style={{ color: "var(--color-liberty-blue)", fontFamily: "var(--font-sans)", textDecoration: "none" }}
               aria-label="Call us at (559) 349-6165"
             >
               <Phone size={22} weight="regular" aria-hidden="true" />
@@ -244,7 +245,7 @@ export default function BookPage() {
             <a
               href="mailto:hello@leadsforliberty.com"
               className="flex items-center gap-3 text-lg font-semibold"
-              style={{ color: "var(--liberty-blue)", fontFamily: "var(--font-sans)", textDecoration: "none" }}
+              style={{ color: "var(--color-liberty-blue)", fontFamily: "var(--font-sans)", textDecoration: "none" }}
               aria-label="Email us at hello@leadsforliberty.com"
             >
               <EnvelopeSimple size={22} weight="regular" aria-hidden="true" />

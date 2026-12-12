@@ -22,6 +22,8 @@ type ContactFormProps = {
   submitLabel?: string;
   successHeading?: string;
   successNote?: React.ReactNode;
+  /** `form_name` sent with the generate_lead event on a JavaScript submit. */
+  leadFormName?: string;
 };
 
 /**
@@ -37,6 +39,7 @@ export default function ContactForm({
   submitLabel = 'Send Message →',
   successHeading = 'Message sent.',
   successNote,
+  leadFormName = 'contact',
 }: ContactFormProps) {
   const [status, setStatus] = useState<Status>(sent ? 'success' : initialError ? 'error' : 'idle');
   const [error, setError] = useState<string | null>(initialError);
@@ -86,7 +89,7 @@ export default function ContactForm({
         setStatus('error');
         return;
       }
-      trackGenerateLead('contact');
+      trackGenerateLead(leadFormName);
       setStatus('success');
       form.reset();
     } catch {
