@@ -16,6 +16,7 @@ const FORM_ERRORS: Record<string, string> = {
   message: "Please tell us a bit about your business.",
   invalid: "Something went wrong. Please try again or call us.",
   server: "Something went wrong on our end. Please try again or call us.",
+  send: "Something went wrong on our end and your message was not sent. Please try again or call us.",
 };
 
 export default async function ContactPage({
