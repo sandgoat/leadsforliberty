@@ -125,7 +125,7 @@ function AuditClient() {
         }),
       });
     } catch {
-      // The report still unlocks even if the CRM call fails.
+      // The report is on screen, so it unlocks even if the lead email fails.
     } finally {
       setSending(false);
       setUnlocked(true);
@@ -296,7 +296,7 @@ function AuditClient() {
                 {gated.length} more fixes in your full report
               </p>
               <p className="font-body" style={{ color: 'rgba(250,248,245,0.75)', fontSize: '0.9375rem', margin: '0.5rem 0 1.25rem', maxWidth: '52ch' }}>
-                Get the complete breakdown, your recoverable revenue, and exactly what to fix first. In your inbox in 60 seconds.
+                Get the complete breakdown, your recoverable revenue, and exactly what to fix first. Enter your email and the full report opens right here.
               </p>
               <form onSubmit={submitEmail} style={{ display: 'flex', gap: '8px', maxWidth: '480px', flexWrap: 'wrap' }}>
                 <div style={{ flex: '1 1 220px', display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.25)', borderRadius: '6px', padding: '0.75rem 0.875rem' }}>
@@ -312,7 +312,7 @@ function AuditClient() {
                   />
                 </div>
                 <button type="submit" className="btn-primary" disabled={sending} style={{ padding: '0.75rem 1.5rem', fontSize: '1rem', opacity: sending ? 0.7 : 1 }}>
-                  {sending ? 'Sending...' : 'Email me the report'}
+                  {sending ? 'Opening...' : 'Show me the full report'}
                 </button>
               </form>
               {emailErr && <p className="font-body" style={{ color: '#FCA5A5', fontSize: '0.8125rem', marginTop: '0.5rem' }}>{emailErr}</p>}
@@ -326,7 +326,7 @@ function AuditClient() {
           {unlocked && (
             <div style={{ background: 'var(--color-navy)', borderRadius: '12px', padding: '1.75rem', textAlign: 'center' }}>
               <p className="font-display font-bold text-white" style={{ fontSize: '1.375rem', marginBottom: '0.5rem' }}>
-                Your full report is on its way.
+                Your full report is open above.
               </p>
               <p className="font-body" style={{ color: 'rgba(250,248,245,0.75)', fontSize: '0.9375rem', marginBottom: '1.25rem' }}>
                 Want us to capture every one of these for you? Your first month is free.
