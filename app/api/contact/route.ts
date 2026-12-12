@@ -182,6 +182,7 @@ async function handleFormPost(request: Request): Promise<Response> {
     });
 
   let body: ContactBody;
+  let formSource = '';
   try {
     const form = await request.formData();
     const field = (key: string) => {
@@ -197,9 +198,12 @@ async function handleFormPost(request: Request): Promise<Response> {
       message: field('message'),
       smsConsent: form.get('smsConsent') === 'on',
     };
+    formSource = field('formSource');
   } catch {
     return redirectTo('error=invalid');
   }
+  // Which form sent it (allowlisted), so /contact labels the lead event right.
+  const leadSource = formSource === 'book' ? 'book' : '1';
 
   const invalid = validate(body);
   if (invalid) return redirectTo(`error=${invalid.code}`);
@@ -209,7 +213,7 @@ async function handleFormPost(request: Request): Promise<Response> {
     if (!result.ok) return redirectTo('error=send');
     // One-time marker so /contact counts the lead only after a real submit,
     // not whenever someone opens a link with ?sent=1 in it.
-    return redirectTo('sent=1', { 'Set-Cookie': `${LEAD_COOKIE}=1; Max-Age=120; Path=/contact; SameSite=Lax` });
+    return redirectTo('sent=1', { 'Set-Cookie': `${LEAD_COOKIE}=${leadSource}; Max-Age=120; Path=/contact; SameSite=Lax` });
   } catch (err) {
     console.error('[contact] unexpected error', err);
     return redirectTo('error=send');

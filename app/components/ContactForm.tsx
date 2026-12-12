@@ -12,11 +12,35 @@ const inputStyle: React.CSSProperties = {
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
+type ContactFormProps = {
+  sent?: boolean;
+  initialError?: string | null;
+  /** Copy overrides so other pages (e.g. /book) can reuse the same form and API. */
+  formLabel?: string;
+  messageLabel?: string;
+  messagePlaceholder?: string;
+  submitLabel?: string;
+  successHeading?: string;
+  successNote?: React.ReactNode;
+  /** `form_name` sent with the generate_lead event on a JavaScript submit. */
+  leadFormName?: string;
+};
+
 /**
  * `sent` and `initialError` come from /contact?sent=1 or ?error=..., which is
  * where /api/contact redirects a plain (no-JavaScript) form post.
  */
-export default function ContactForm({ sent = false, initialError = null }: { sent?: boolean; initialError?: string | null }) {
+export default function ContactForm({
+  sent = false,
+  initialError = null,
+  formLabel = 'Contact form',
+  messageLabel = 'Tell us about your business',
+  messagePlaceholder = 'Tell us about your business and where inquiries are slipping through the cracks today...',
+  submitLabel = 'Send Message →',
+  successHeading = 'Message sent.',
+  successNote,
+  leadFormName = 'contact',
+}: ContactFormProps) {
   const [status, setStatus] = useState<Status>(sent ? 'success' : initialError ? 'error' : 'idle');
   const [error, setError] = useState<string | null>(initialError);
 
@@ -25,9 +49,11 @@ export default function ContactForm({ sent = false, initialError = null }: { sen
   // count), clear it, and drop the flags so a refresh does not repeat either.
   useEffect(() => {
     if (!sent && !initialError) return;
-    if (sent && document.cookie.split('; ').includes('lfl_lead_sent=1')) {
+    const cookies = document.cookie.split('; ');
+    const source = cookies.includes('lfl_lead_sent=book') ? 'book' : cookies.includes('lfl_lead_sent=1') ? 'contact' : null;
+    if (sent && source) {
       document.cookie = 'lfl_lead_sent=; Max-Age=0; Path=/contact; SameSite=Lax';
-      trackGenerateLead('contact');
+      trackGenerateLead(source);
     }
     const url = new URL(window.location.href);
     if (!url.searchParams.has('sent') && !url.searchParams.has('error')) return;
@@ -65,7 +91,7 @@ export default function ContactForm({ sent = false, initialError = null }: { sen
         setStatus('error');
         return;
       }
-      trackGenerateLead('contact');
+      trackGenerateLead(leadFormName);
       setStatus('success');
       form.reset();
     } catch {
@@ -82,21 +108,26 @@ export default function ContactForm({ sent = false, initialError = null }: { sen
         style={{ background: 'rgba(11, 130, 61, 0.08)', border: '1px solid rgba(11, 130, 61, 0.25)' }}
       >
         <p className="text-lg font-bold mb-2" style={{ color: 'var(--iron)', fontFamily: 'var(--font-serif)' }}>
-          Message sent.
+          {successHeading}
         </p>
         <p className="text-sm" style={{ color: 'var(--iron)', fontFamily: 'var(--font-sans)' }}>
-          We typically respond within 2 hours during business hours. In the meantime, you can{' '}
-          <a href="/book" className="font-semibold underline">
-            book a free walkthrough
-          </a>{' '}
-          directly on our calendar.
+          {successNote ?? (
+            <>
+              We typically respond within 2 hours during business hours. Want to talk it through?{' '}
+              <a href="/book" className="font-semibold underline">
+                Request a free walkthrough
+              </a>
+              .
+            </>
+          )}
         </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} action="/api/contact" method="post" aria-label="Contact form" className="space-y-5">
+    <form onSubmit={handleSubmit} action="/api/contact" method="post" aria-label={formLabel} className="space-y-5">
+      <input type="hidden" name="formSource" value={leadFormName} />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
           <label htmlFor="contact-name" className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--iron)', fontFamily: 'var(--font-sans)' }}>
@@ -197,14 +228,14 @@ export default function ContactForm({ sent = false, initialError = null }: { sen
 
       <div>
         <label htmlFor="contact-message" className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--iron)', fontFamily: 'var(--font-sans)' }}>
-          Tell us about your business <span aria-hidden="true" style={{ color: 'var(--independence-red)' }}>*</span>
+          {messageLabel} <span aria-hidden="true" style={{ color: 'var(--independence-red)' }}>*</span>
         </label>
         <textarea
           id="contact-message"
           name="message"
           required
           rows={5}
-          placeholder="Tell us about your business and where inquiries are slipping through the cracks today..."
+          placeholder={messagePlaceholder}
           className="w-full px-4 py-3 rounded-md text-base border outline-none transition-colors resize-y"
           style={inputStyle}
           aria-required="true"
@@ -236,7 +267,7 @@ export default function ContactForm({ sent = false, initialError = null }: { sen
       )}
 
       <button type="submit" className="btn-primary w-full sm:w-auto" disabled={status === 'submitting'}>
-        {status === 'submitting' ? 'Sending…' : 'Send Message →'}
+        {status === 'submitting' ? 'Sending…' : submitLabel}
       </button>
       <p className="text-xs" style={{ color: '#9ca3af', fontFamily: 'var(--font-sans)' }}>
         We typically respond within 2 hours during business hours.
