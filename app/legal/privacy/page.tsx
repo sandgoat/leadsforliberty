@@ -80,7 +80,7 @@ export default function PrivacyPolicyPage() {
           <ul>
             <li><strong>Contact information:</strong> First name, last name, email address, phone number</li>
             <li><strong>Business information:</strong> Business name, business type, city/location, website URL</li>
-            <li><strong>Communication content:</strong> Messages sent through our contact form, emails, or chat widget</li>
+            <li><strong>Communication content:</strong> Messages sent through our website forms or by email</li>
             <li><strong>Billing information:</strong> Payment details processed through Stripe (we do not store full card numbers)</li>
           </ul>
 
@@ -138,12 +138,6 @@ export default function PrivacyPolicyPage() {
                 purpose: "Email delivery. Sends us the details you submit through our contact, call request, free audit and newsletter forms",
                 data: "Name, email, phone, business name, website, message, audit results",
                 url: "https://resend.com/legal/privacy-policy",
-              },
-              {
-                name: "GoHighLevel (GHL)",
-                purpose: "Website chat and voice demo widgets, SMS messaging, CRM",
-                data: "Name, email, phone, and the messages you send through the chat or voice widgets",
-                url: "https://www.gohighlevel.com/privacy-policy",
               },
               {
                 name: "Google Analytics / Google LLC",

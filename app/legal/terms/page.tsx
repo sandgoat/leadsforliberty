@@ -214,7 +214,7 @@ export default function TermsOfServicePage() {
           <p>
             Upon full payment of all fees, we assign to you all right, title, and interest in
             deliverables specifically created for you (website, ad copy, custom graphics), except
-            pre-existing templates/tools and GoHighLevel platform configurations.
+            pre-existing templates/tools and third-party platform configurations.
           </p>
           <p>
             We reserve the right to include your business in our portfolio and case studies

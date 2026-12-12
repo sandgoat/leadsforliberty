@@ -312,15 +312,6 @@ export default function RootLayout({
           </div>
         </footer>
 
-        {/* ── GHL SMS chat widget (site-wide; number is A2P 10DLC approved). lazyOnload: loads after the page, not during first paint ── */}
-        <Script
-          src="https://widgets.leadconnectorhq.com/loader.js"
-          data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js"
-          data-widget-id="6a469fc1eacf7e67b98e6758"
-          data-source="WEB_USER"
-          strategy="lazyOnload"
-        />
-
         {/* ── Google Analytics 4 ─────────────────────────────────────────── */}
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`}

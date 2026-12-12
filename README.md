@@ -10,7 +10,6 @@ Visitors run a free marketing audit of their business website; each lead is emai
 - **Tailwind CSS**
 - **Resend** — contact, call request, audit and newsletter leads are emailed to the team (`RESEND_API_KEY`; optional `LEAD_TO_EMAIL`, `LEAD_FROM_EMAIL`, and `RESEND_AUDIENCE_ID` to also add newsletter signups to a Resend Audience). Without the key, `next dev` logs and continues; production shows the visitor an error
 - **Google Places API** (optional) — adds Google Business Profile scoring (rating + review count) to the audit
-- **GoHighLevel chat widget** — site-wide SMS chat on an A2P-registered number, plus the voice demo widget
 
 ## Features
 

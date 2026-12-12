@@ -6,7 +6,7 @@ Last updated 2026-11-24. Every fact below names its source. Anything put on the 
 - Done-for-you lead-capture and calendar-booking system for appointment-based service businesses. Captures the calls, missed calls, texts, emails, DMs and forms a business already gets and books them. It is not a lead-generation (new-demand) offer. Source: `app/layout.tsx` (default description), homepage `app/page.tsx`.
 - Guarantee: "Every inquiry captured, or your next month is on us." Source: `app/the-offer/page.tsx`.
 - First month free, no contracts. Source: announcement bar in `app/layout.tsx`, `/the-offer`.
-- Built on GoHighLevel. Source: owner notes; `/resources` article list mentions GoHighLevel.
+- Client work runs on GoHighLevel; the website itself no longer sends anything to it (December 2026). Source: owner notes; `/resources` article list mentions GoHighLevel.
 
 ## Prices
 - Foundation $1,000/month, Freedom $2,500/month, Legacy $5,000+/month. Source: `app/pricing/page.tsx`.
@@ -27,9 +27,9 @@ Last updated 2026-11-24. Every fact below names its source. Anything put on the 
 - None publishable yet. PR #1 (2026-11-19) removed fake testimonials and unsourced stats. Founder photo/bio on `/about` still missing. Do not fabricate stats, reviews, testimonials or case studies.
 
 ## Conversion
-- Primary: call request on `/book` (form emailed via Resend; the GoHighLevel calendar embed was removed in December 2026). Secondary: `/contact` form, `/audit` (noindex), phone, chat widget.
+- Primary: call request on `/book` (form emailed via Resend; the GoHighLevel calendar embed was removed in December 2026). Secondary: `/contact` form, `/audit` (noindex), phone. The GoHighLevel chat widget and the `/demo` voice demo page were removed in December 2026 (`/demo` redirects to `/services/voice-ai`).
 - GA4 key events configured: `close_convert_lead`, `qualify_lead`, `purchase` (OpenSEO GA measurement health, 2026-11-24). Not verified that any of them fires on a `/book` booking.
-- Never submit live forms in testing: they email real leads to the team inbox. The chat widget still runs on GoHighLevel and can trigger SMS.
+- Never submit live forms in testing: they email real leads to the team inbox.
 
 ## Money pages
 - `/book`, `/the-offer`, `/pricing`, `/services/missed-call-text-back`, `/services/voice-ai`.

@@ -11,7 +11,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ['/liberty-hill', 0.8, 'monthly'],
     ['/about', 0.7, 'monthly'],
     ['/book', 0.8, 'monthly'],
-    ['/demo', 0.7, 'monthly'],
     ['/contact', 0.7, 'monthly'],
     ['/case-studies', 0.7, 'weekly'],
     ['/resources', 0.8, 'weekly'],
