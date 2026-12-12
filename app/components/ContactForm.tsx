@@ -49,9 +49,11 @@ export default function ContactForm({
   // count), clear it, and drop the flags so a refresh does not repeat either.
   useEffect(() => {
     if (!sent && !initialError) return;
-    if (sent && document.cookie.split('; ').includes('lfl_lead_sent=1')) {
+    const cookies = document.cookie.split('; ');
+    const source = cookies.includes('lfl_lead_sent=book') ? 'book' : cookies.includes('lfl_lead_sent=1') ? 'contact' : null;
+    if (sent && source) {
       document.cookie = 'lfl_lead_sent=; Max-Age=0; Path=/contact; SameSite=Lax';
-      trackGenerateLead('contact');
+      trackGenerateLead(source);
     }
     const url = new URL(window.location.href);
     if (!url.searchParams.has('sent') && !url.searchParams.has('error')) return;
@@ -125,6 +127,7 @@ export default function ContactForm({
 
   return (
     <form onSubmit={handleSubmit} action="/api/contact" method="post" aria-label={formLabel} className="space-y-5">
+      <input type="hidden" name="formSource" value={leadFormName} />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
           <label htmlFor="contact-name" className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--iron)', fontFamily: 'var(--font-sans)' }}>
