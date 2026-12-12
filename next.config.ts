@@ -11,6 +11,13 @@ const nextConfig: NextConfig = {
         destination: "https://www.leadsforliberty.com/:path*",
         permanent: true,
       },
+      // The live voice demo page was removed along with its widget.
+      // Old links and ads land on the Voice AI service page instead.
+      {
+        source: "/demo",
+        destination: "/services/voice-ai",
+        permanent: true,
+      },
     ];
   },
 };

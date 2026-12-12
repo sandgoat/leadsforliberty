@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     "LeadsforLiberty.com is committed to WCAG 2.1 AA accessibility. Learn about our efforts to ensure an inclusive experience for all visitors.",
 };
 
-const lastUpdated = "June 1, 2026";
+const lastUpdated = "December 12, 2026";
 
 export default function AccessibilityPage() {
   return (
@@ -79,7 +79,7 @@ export default function AccessibilityPage() {
             </li>
             <li>
               <strong>Alternative text:</strong> All meaningful images include descriptive
-              alt text. Purely decorative images use empty <code>alt=""</code> attributes
+              alt text. Purely decorative images use empty <code>alt=&quot;&quot;</code> attributes
               so screen readers skip them appropriately.
             </li>
             <li>
@@ -138,8 +138,8 @@ export default function AccessibilityPage() {
             content and features are added, we continue to evaluate conformance.
           </p>
           <p>
-            Some content is served via third-party platforms (GoHighLevel booking
-            calendar, Google Maps embeds). We do not control the accessibility of
+            Some content is served via third-party platforms (such as Google Maps
+            embeds). We do not control the accessibility of
             third-party iframes and encourage you to also report issues directly to
             the relevant provider.
           </p>

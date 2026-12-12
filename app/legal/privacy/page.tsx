@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     "Privacy Policy for LeadsforLiberty.com. Learn how we collect, use, and protect your personal information.",
 };
 
-const lastUpdated = "June 2026";
+const lastUpdated = "December 2026";
 
 export default function PrivacyPolicyPage() {
   return (
@@ -80,7 +80,7 @@ export default function PrivacyPolicyPage() {
           <ul>
             <li><strong>Contact information:</strong> First name, last name, email address, phone number</li>
             <li><strong>Business information:</strong> Business name, business type, city/location, website URL</li>
-            <li><strong>Communication content:</strong> Messages sent through our contact form, emails, or chat widget</li>
+            <li><strong>Communication content:</strong> Messages sent through our website forms or by email</li>
             <li><strong>Billing information:</strong> Payment details processed through Stripe (we do not store full card numbers)</li>
           </ul>
 
@@ -134,8 +134,14 @@ export default function PrivacyPolicyPage() {
           >
             {[
               {
+                name: "Resend",
+                purpose: "Email delivery. Sends us the details you submit through our contact, call request, free audit and newsletter forms",
+                data: "Name, email, phone, business name, website, message, audit results",
+                url: "https://resend.com/legal/privacy-policy",
+              },
+              {
                 name: "GoHighLevel (GHL)",
-                purpose: "CRM, email marketing, SMS, pipeline management, calendar booking",
+                purpose: "CRM and SMS messaging for our client services, and texts we send to people who agreed to receive them. Our website does not send your form details to GoHighLevel",
                 data: "Name, email, phone, business name, lead status",
                 url: "https://www.gohighlevel.com/privacy-policy",
               },
