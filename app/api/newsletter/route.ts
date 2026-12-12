@@ -12,8 +12,10 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  *
  * Each signup is emailed to the team (see app/lib/leadEmail.ts). If
  * RESEND_AUDIENCE_ID is set, the address is also added to that Resend
- * Audience. The signup counts as saved if either one worked, so an Audience
- * hiccup never shows the visitor an error once the email went out.
+ * Audience. The signup counts as received if either one worked, so an
+ * Audience hiccup never shows the visitor an error once the email went out.
+ * The confirmation copy on /resources only says we got the address, because
+ * without an Audience the team adds it to the list by hand.
  */
 export async function POST(request: Request) {
   const url = new URL(request.url);

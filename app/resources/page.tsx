@@ -339,7 +339,7 @@ export default async function ResourcesPage({
                 fontFamily: "var(--font-sans)",
               }}
             >
-              You&apos;re in. Look for your first capture-and-booking tip this week.
+              Thanks, we got your email. We&apos;ll add you to our capture-and-booking tips list.
             </p>
           )}
           {(newsletterStatus === "invalid" || newsletterStatus === "error") && (
