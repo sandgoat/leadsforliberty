@@ -15,6 +15,7 @@ type LeadBody = {
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MANUAL_FAILED = 'We could not send your request just now. Please try again, or call or email us.';
 
 /** A finite number, or a numeric string; anything else is treated as missing. */
 function num(value: unknown): number | undefined {
@@ -96,13 +97,20 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: 'Please enter a valid email address.' }, { status: 400 });
   }
 
+  let result: SendResult;
   try {
-    const result = await sendAuditEmail(body, pagePathOf(request));
-    // Even if the email fails, do not block the visitor from their report.
-    // `crm` keeps its old name for the client; it now reports the lead email.
-    return Response.json({ ok: true, crm: result.ok ? (result.reason ?? 'created') : (result.reason ?? 'error') });
+    result = await sendAuditEmail(body, pagePathOf(request));
   } catch (err) {
     console.error('[audit/lead] unexpected error', err instanceof Error ? err.name : 'unknown');
-    return Response.json({ ok: true, crm: 'error' });
+    result = { ok: false, reason: 'error' };
   }
+
+  // A manual request is only a promise to audit by hand, so if the team never
+  // got it, say so instead of confirming.
+  if (!result.ok && body.manual) {
+    return Response.json({ ok: false, error: MANUAL_FAILED }, { status: 502 });
+  }
+  // A scored lead already has its report on screen: never block it on the email.
+  // `crm` keeps its old name for the client; it now reports the lead email.
+  return Response.json({ ok: true, crm: result.ok ? (result.reason ?? 'created') : (result.reason ?? 'error') });
 }

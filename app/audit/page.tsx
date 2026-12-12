@@ -141,16 +141,21 @@ function AuditClient() {
     setEmailErr('');
     setSending(true);
     try {
-      await fetch('/api/audit/lead', {
+      const res = await fetch('/api/audit/lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, website: input || site, manual: true }),
       });
+      if (res.ok) {
+        setManualSent(true);
+      } else {
+        const out = (await res.json().catch(() => null)) as { error?: string } | null;
+        setEmailErr(out?.error || 'We could not send your request just now. Please try again, or call or email us.');
+      }
     } catch {
-      // Still confirm to the user; the request is captured on our side.
+      setEmailErr('We could not send your request just now. Please try again, or call or email us.');
     } finally {
       setSending(false);
-      setManualSent(true);
     }
   };
 
