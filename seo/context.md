@@ -27,9 +27,9 @@ Last updated 2026-11-24. Every fact below names its source. Anything put on the 
 - None publishable yet. PR #1 (2026-11-19) removed fake testimonials and unsourced stats. Founder photo/bio on `/about` still missing. Do not fabricate stats, reviews, testimonials or case studies.
 
 ## Conversion
-- Primary: booked walkthrough on `/book` (GoHighLevel calendar embed). Secondary: `/contact` form, `/audit` (noindex), phone, chat widget.
+- Primary: call request on `/book` (form emailed via Resend; the GoHighLevel calendar embed was removed in December 2026). Secondary: `/contact` form, `/audit` (noindex), phone, chat widget.
 - GA4 key events configured: `close_convert_lead`, `qualify_lead`, `purchase` (OpenSEO GA measurement health, 2026-11-24). Not verified that any of them fires on a `/book` booking.
-- Never submit live forms in testing: they push real contacts into GoHighLevel and can trigger SMS.
+- Never submit live forms in testing: they email real leads to the team inbox. The chat widget still runs on GoHighLevel and can trigger SMS.
 
 ## Money pages
 - `/book`, `/the-offer`, `/pricing`, `/services/missed-call-text-back`, `/services/voice-ai`.

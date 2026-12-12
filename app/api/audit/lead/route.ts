@@ -1,75 +1,93 @@
+import { pagePathOf, sendLeadEmail, str, type SendResult } from '@/app/lib/leadEmail';
+
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 type LeadBody = {
-  email?: string;
-  businessName?: string;
-  website?: string;
-  phone?: string;
+  email: string;
+  businessName: string;
+  website: string;
+  phone: string;
   score?: number;
   estimateMonthly?: number;
   /** True when the site could not be scanned automatically and needs a hand audit. */
-  manual?: boolean;
+  manual: boolean;
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** A finite number, or a numeric string; anything else is treated as missing. */
+function num(value: unknown): number | undefined {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
+  if (typeof value === 'string' && value.trim() !== '') {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : undefined;
+  }
+  return undefined;
+}
+
 /**
- * Creates the audit lead in GoHighLevel.
- * Requires GHL_API_KEY (Private Integration token) and GHL_LOCATION_ID.
- * If those are not set, the submission is logged and the flow still succeeds,
- * so the audit experience works in development before the CRM is wired.
+ * JSON clients can send anything: null, an array, or numbers where strings
+ * belong. Turn it into plain values before validation so nothing can throw.
  */
-async function createGhlContact(body: LeadBody): Promise<{ ok: boolean; reason?: string }> {
-  const token = process.env.GHL_API_KEY;
-  const locationId = process.env.GHL_LOCATION_ID;
-  if (!token || !locationId) {
-    console.warn('[audit/lead] GHL env not set, lead not pushed to CRM:', {
-      email: body.email,
-      website: body.website,
-      score: body.score,
-      estimateMonthly: body.estimateMonthly,
-    });
-    return { ok: true, reason: 'crm-not-configured' };
-  }
+function normalizeJsonBody(raw: unknown): LeadBody {
+  const obj = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const text = (value: unknown) =>
+    typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' ? str(value) : '';
+  return {
+    email: text(obj.email),
+    businessName: text(obj.businessName),
+    website: text(obj.website),
+    phone: text(obj.phone),
+    score: num(obj.score),
+    estimateMonthly: num(obj.estimateMonthly),
+    manual: obj.manual === true,
+  };
+}
 
-  const scoreBucket =
-    typeof body.score === 'number' ? (body.score < 50 ? 'low' : body.score < 75 ? 'medium' : 'high') : 'unknown';
+function scoreBucket(score: number | undefined): string {
+  if (score === undefined) return 'unknown';
+  return score < 50 ? 'low' : score < 75 ? 'medium' : 'high';
+}
 
-  const tags = ['website-audit', `capture-score-${scoreBucket}`];
-  if (body.manual) tags.push('manual-audit');
+/** Emails the audit lead to the team (see app/lib/leadEmail.ts). */
+function sendAuditEmail(body: LeadBody, pagePath: string): Promise<SendResult> {
+  const bucket = scoreBucket(body.score);
+  const who = body.businessName || body.website || 'unknown business';
+  const subject = body.manual
+    ? `New manual audit request: ${who}`
+    : `New audit lead: ${who} (score ${body.score ?? 'n/a'})`;
+  const estimate =
+    body.estimateMonthly === undefined ? 'not given' : `$${body.estimateMonthly.toLocaleString('en-US')} per month`;
 
-  const res = await fetch('https://services.leadconnectorhq.com/contacts/', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Version: '2021-07-28',
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify({
-      locationId,
-      email: body.email,
-      name: body.businessName || undefined,
-      phone: body.phone || undefined,
-      website: body.website || undefined,
-      source: body.manual ? 'Manual Capture Audit Request' : 'Website Capture Audit',
-      tags,
-    }),
+  return sendLeadEmail({
+    tag: 'audit/lead',
+    subject,
+    heading: body.manual ? 'New manual audit request' : 'New free audit lead',
+    replyTo: body.email,
+    devDetails: { manual: body.manual, scoreBucket: bucket, pagePath },
+    fields: [
+      ['Email', body.email],
+      ['Business', body.businessName || 'not given'],
+      ['Website', body.website || 'not given'],
+      ['Phone', body.phone || 'not given'],
+      ['Score', body.score === undefined ? 'not given' : String(body.score)],
+      ['Score bucket', bucket],
+      ['Monthly estimate', estimate],
+      [
+        'Manual audit',
+        body.manual ? 'Yes, the site could not be scanned automatically. Audit it by hand.' : 'No',
+      ],
+      ['Page', pagePath],
+      ['Received', new Date().toISOString()],
+    ],
   });
-
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    console.error('[audit/lead] GHL error', res.status, text);
-    return { ok: false, reason: `crm-error-${res.status}` };
-  }
-  return { ok: true };
 }
 
 export async function POST(request: Request) {
   let body: LeadBody;
   try {
-    body = (await request.json()) as LeadBody;
+    body = normalizeJsonBody(await request.json());
   } catch {
     return Response.json({ ok: false, error: 'Invalid request.' }, { status: 400 });
   }
@@ -79,10 +97,12 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await createGhlContact(body);
-    // Even if the CRM push fails, do not block the user from their report.
-    return Response.json({ ok: true, crm: result.reason ?? 'created' });
-  } catch {
+    const result = await sendAuditEmail(body, pagePathOf(request));
+    // Even if the email fails, do not block the visitor from their report.
+    // `crm` keeps its old name for the client; it now reports the lead email.
+    return Response.json({ ok: true, crm: result.ok ? (result.reason ?? 'created') : (result.reason ?? 'error') });
+  } catch (err) {
+    console.error('[audit/lead] unexpected error', err instanceof Error ? err.name : 'unknown');
     return Response.json({ ok: true, crm: 'error' });
   }
 }

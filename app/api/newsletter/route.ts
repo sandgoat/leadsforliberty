@@ -1,3 +1,5 @@
+import { addToResendAudience, pagePathOf, sendLeadEmail } from '@/app/lib/leadEmail';
+
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
@@ -6,9 +8,12 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /**
  * Newsletter signup from the /resources page. The form is a plain HTML POST,
  * so this handler reads form-encoded data and redirects back to /resources
- * with a status flag instead of returning JSON. The subscriber is created in
- * GoHighLevel with a `newsletter` tag; if GHL env vars are not set the signup
- * is logged and the redirect still succeeds (same pattern as /api/contact).
+ * with a status flag instead of returning JSON.
+ *
+ * Each signup is emailed to the team (see app/lib/leadEmail.ts). If
+ * RESEND_AUDIENCE_ID is set, the address is also added to that Resend
+ * Audience. The signup counts as saved if either one worked, so an Audience
+ * hiccup never shows the visitor an error once the email went out.
  */
 export async function POST(request: Request) {
   const url = new URL(request.url);
@@ -18,7 +23,8 @@ export async function POST(request: Request) {
   let email = '';
   try {
     const form = await request.formData();
-    email = String(form.get('email') || '').trim();
+    const value = form.get('email');
+    email = typeof value === 'string' ? value.trim() : '';
   } catch {
     return redirectTo('invalid');
   }
@@ -27,39 +33,33 @@ export async function POST(request: Request) {
     return redirectTo('invalid');
   }
 
-  const token = process.env.GHL_API_KEY;
-  const locationId = process.env.GHL_LOCATION_ID;
-  if (!token || !locationId) {
-    console.warn('[newsletter] GHL env not set, signup not pushed to CRM:', { email });
-    return redirectTo('subscribed');
+  const pagePath = pagePathOf(request);
+  const [emailResult, audienceResult] = await Promise.allSettled([
+    sendLeadEmail({
+      tag: 'newsletter',
+      subject: `New newsletter signup: ${email}`,
+      heading: 'New newsletter signup',
+      replyTo: email,
+      devDetails: { pagePath },
+      fields: [
+        ['Email', email],
+        ['Page', pagePath],
+        ['Received', new Date().toISOString()],
+      ],
+    }),
+    addToResendAudience('newsletter', email),
+  ]);
+
+  const emailed = emailResult.status === 'fulfilled' && emailResult.value.ok;
+  if (emailResult.status === 'rejected') {
+    console.error('[newsletter] email failed', emailResult.reason instanceof Error ? emailResult.reason.name : 'unknown');
+  }
+  // Only a real Audience add counts here, not "no Audience configured".
+  const addedToAudience =
+    audienceResult.status === 'fulfilled' && audienceResult.value.ok && !audienceResult.value.reason;
+  if (audienceResult.status === 'rejected') {
+    console.error('[newsletter] audience add failed', audienceResult.reason instanceof Error ? audienceResult.reason.name : 'unknown');
   }
 
-  try {
-    // Upsert so an existing lead subscribing again gets tagged, not duplicated.
-    const res = await fetch('https://services.leadconnectorhq.com/contacts/upsert', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Version: '2021-07-28',
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({
-        locationId,
-        email,
-        source: 'Website Newsletter',
-        tags: ['newsletter'],
-      }),
-    });
-
-    if (!res.ok) {
-      const text = await res.text().catch(() => '');
-      console.error('[newsletter] GHL upsert error', res.status, text);
-      return redirectTo('error');
-    }
-    return redirectTo('subscribed');
-  } catch (err) {
-    console.error('[newsletter] unexpected error', err);
-    return redirectTo('error');
-  }
+  return redirectTo(emailed || addedToAudience ? 'subscribed' : 'error');
 }

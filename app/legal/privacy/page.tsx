@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     "Privacy Policy for LeadsforLiberty.com. Learn how we collect, use, and protect your personal information.",
 };
 
-const lastUpdated = "June 2026";
+const lastUpdated = "December 2026";
 
 export default function PrivacyPolicyPage() {
   return (
@@ -134,9 +134,15 @@ export default function PrivacyPolicyPage() {
           >
             {[
               {
+                name: "Resend",
+                purpose: "Email delivery. Sends us the details you submit through our contact, call request, free audit and newsletter forms",
+                data: "Name, email, phone, business name, website, message, audit results",
+                url: "https://resend.com/legal/privacy-policy",
+              },
+              {
                 name: "GoHighLevel (GHL)",
-                purpose: "CRM, email marketing, SMS, pipeline management, calendar booking",
-                data: "Name, email, phone, business name, lead status",
+                purpose: "Website chat and voice demo widgets, SMS messaging, CRM",
+                data: "Name, email, phone, and the messages you send through the chat or voice widgets",
                 url: "https://www.gohighlevel.com/privacy-policy",
               },
               {

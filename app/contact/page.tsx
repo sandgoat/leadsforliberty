@@ -304,19 +304,6 @@ export default async function ContactPage({
         </div>
       </section>
 
-      {/*
-        GHL CHAT WIDGET:
-        Paste your GoHighLevel chat widget script just before the closing </body> tag
-        in app/layout.tsx, or inject it here via a Client Component useEffect if needed.
-
-        Example GHL chat widget embed:
-        <script>
-          window.GHL_CHAT_WIDGET = {
-            widgetId: "YOUR_GHL_WIDGET_ID",
-          };
-        </script>
-        <script src="https://widgets.leadconnectorhq.com/loader.js" data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js" defer></script>
-      */}
     </>
   );
 }
