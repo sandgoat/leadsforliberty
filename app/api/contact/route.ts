@@ -14,6 +14,7 @@ type ContactBody = {
 const LEAD_COOKIE = 'lfl_lead_sent';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SIMPLE_EMAIL_RE = /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 
 const DEFAULT_TO = 'hello@leadsforliberty.com';
 const DEFAULT_FROM = 'Leads for Liberty <leads@send.leadsforliberty.com>';
@@ -56,15 +57,19 @@ async function sendLeadEmail(body: ContactBody, pagePath: string): Promise<{ ok:
     return { ok: true, reason: 'email-not-configured' };
   }
 
-  const smsConsent = body.smsConsent && body.phone ? 'Yes, checked the SMS consent box on the website form' : 'No';
+  // JSON clients could send non-strings; coerce so a stray number can't throw.
+  const str = (value: unknown) => (value == null ? '' : String(value)).trim();
+  const service = str(body.service) || 'not specified';
+  const business = str(body.businessName);
+  const smsConsent = body.smsConsent && str(body.phone) ? 'Yes, checked the SMS consent box on the website form' : 'No';
   const fields: [string, string][] = [
-    ['Name', body.name?.trim() || ''],
-    ['Email', body.email || ''],
-    ['Phone', body.phone?.trim() || 'not given'],
-    ['Business', body.businessName?.trim() || ''],
-    ['Service interest', body.service || 'not specified'],
+    ['Name', str(body.name)],
+    ['Email', str(body.email)],
+    ['Phone', str(body.phone) || 'not given'],
+    ['Business', business],
+    ['Service interest', service],
     ['SMS consent', smsConsent],
-    ['Message', body.message?.trim() || ''],
+    ['Message', str(body.message)],
     ['Page', pagePath],
     ['Received', new Date().toISOString()],
   ];
@@ -80,7 +85,7 @@ async function sendLeadEmail(body: ContactBody, pagePath: string): Promise<{ ok:
   const html = `<h2 style="font-family:sans-serif">New website inquiry</h2><table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">${rows}</table>`;
 
   // Header injection is not possible through a JSON body, but keep the subject to one line.
-  const subject = `New inquiry: ${body.businessName?.trim() || 'unknown business'} (${body.service || 'not specified'})`
+  const subject = `New inquiry: ${business || 'unknown business'} (${service})`
     .replace(/[\r\n]+/g, ' ')
     .slice(0, 200);
 
@@ -93,7 +98,9 @@ async function sendLeadEmail(body: ContactBody, pagePath: string): Promise<{ ok:
     body: JSON.stringify({
       from: process.env.LEAD_FROM_EMAIL || DEFAULT_FROM,
       to: [process.env.LEAD_TO_EMAIL || DEFAULT_TO],
-      reply_to: body.email,
+      // Only a plain address goes in reply_to, so an odd one Resend would reject
+      // can't lose the lead. The address is always in the body either way.
+      ...(SIMPLE_EMAIL_RE.test(str(body.email)) ? { reply_to: str(body.email) } : {}),
       subject,
       text,
       html,
@@ -102,8 +109,9 @@ async function sendLeadEmail(body: ContactBody, pagePath: string): Promise<{ ok:
   });
 
   if (!res.ok) {
-    const detail = await res.text().catch(() => '');
-    console.error('[contact] Resend error', res.status, detail.slice(0, 500));
+    // Log the error type only: Resend's message can echo the visitor's address.
+    const detail = (await res.json().catch(() => null)) as { name?: string } | null;
+    console.error('[contact] Resend error', res.status, detail?.name ?? 'unknown');
     return { ok: false, reason: `email-error-${res.status}` };
   }
   return { ok: true };
