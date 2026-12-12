@@ -44,13 +44,19 @@ function pagePathOf(request: Request): string {
  * Emails the inquiry to the team through Resend's REST API, with reply-to set
  * to the visitor so a reply goes straight to them.
  * Needs RESEND_API_KEY. LEAD_TO_EMAIL and LEAD_FROM_EMAIL are optional.
- * If the key is not set (local development), nothing is sent: the submission
- * is logged without personal details and the flow still succeeds.
+ * If the key is not set, nothing can be sent. In local development
+ * (`next dev`) the submission is logged without personal details and the flow
+ * still succeeds; anywhere else it fails, so a visitor never sees "sent" for
+ * an inquiry nobody received.
  */
 async function sendLeadEmail(body: ContactBody, pagePath: string): Promise<{ ok: boolean; reason?: string }> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
-    console.warn('[contact] RESEND_API_KEY not set: NO EMAIL SENT for this inquiry.', {
+    if (process.env.NODE_ENV !== 'development') {
+      console.error('[contact] RESEND_API_KEY not set: inquiry NOT delivered, visitor shown an error.');
+      return { ok: false, reason: 'email-not-configured' };
+    }
+    console.warn('[contact] RESEND_API_KEY not set (dev): NO EMAIL SENT for this inquiry.', {
       service: body.service || 'not specified',
       pagePath,
     });
@@ -137,6 +143,25 @@ function validate(body: ContactBody): { code: string; message: string } | null {
   return null;
 }
 
+/**
+ * JSON clients can send anything: null, an array, or numbers where strings
+ * belong. Turn it into plain strings before validation so nothing can throw.
+ */
+function normalizeJsonBody(raw: unknown): ContactBody {
+  const obj = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const str = (value: unknown) =>
+    typeof value === 'string' ? value : typeof value === 'number' || typeof value === 'boolean' ? String(value) : '';
+  return {
+    name: str(obj.name),
+    email: str(obj.email).trim(),
+    phone: str(obj.phone),
+    businessName: str(obj.businessName),
+    service: str(obj.service),
+    message: str(obj.message),
+    smsConsent: obj.smsConsent === true,
+  };
+}
+
 function isFormPost(request: Request): boolean {
   const type = (request.headers.get('content-type') || '').toLowerCase();
   return type.startsWith('application/x-www-form-urlencoded') || type.startsWith('multipart/form-data');
@@ -196,7 +221,7 @@ export async function POST(request: Request) {
 
   let body: ContactBody;
   try {
-    body = (await request.json()) as ContactBody;
+    body = normalizeJsonBody(await request.json());
   } catch {
     return Response.json({ ok: false, error: 'Invalid request.' }, { status: 400 });
   }
