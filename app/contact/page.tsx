@@ -8,7 +8,23 @@ export const metadata: Metadata = {
     "Talk to LeadsforLiberty.com about turning every call, text, email, and DM you already get into booked appointments. First month free, no contracts.",
 };
 
-export default function ContactPage() {
+// Readable messages for /api/contact's no-JavaScript redirect (?error=code).
+const FORM_ERRORS: Record<string, string> = {
+  email: "Please enter a valid email address.",
+  name: "Please enter your name.",
+  business: "Please enter your business name.",
+  message: "Please tell us a bit about your business.",
+  invalid: "Something went wrong. Please try again or call us.",
+  server: "Something went wrong on our end. Please try again or call us.",
+};
+
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ sent?: string; error?: string }>;
+}) {
+  const { sent, error } = await searchParams;
+  const formError = error ? FORM_ERRORS[error] ?? FORM_ERRORS.invalid : null;
   return (
     <>
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
@@ -55,14 +71,14 @@ export default function ContactPage() {
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-10">
 
             {/* ── Contact Form ─────────────────────────────────────────── */}
-            <div className="lg:col-span-3">
+            <div id="contact-form" className="lg:col-span-3">
               <h3
                 className="mb-6 text-xl font-bold"
                 style={{ color: "var(--liberty-blue)", fontFamily: "var(--font-serif)" }}
               >
                 Send Us a Message
               </h3>
-              <ContactForm />
+              <ContactForm sent={sent === "1"} initialError={formError} />
             </div>
 
             {/* ── Contact Info Card ─────────────────────────────────────── */}

@@ -94,7 +94,77 @@ async function createGhlContact(body: ContactBody): Promise<{ ok: boolean; reaso
   return { ok: true, contactId };
 }
 
+/**
+ * Field checks shared by the JSON and form-encoded paths. Returns a short
+ * code plus the exact message the JSON client has always received.
+ */
+function validate(body: ContactBody): { code: string; message: string } | null {
+  if (!body.email || !EMAIL_RE.test(body.email)) {
+    return { code: 'email', message: 'Please enter a valid email address.' };
+  }
+  if (!body.name?.trim()) {
+    return { code: 'name', message: 'Please enter your name.' };
+  }
+  if (!body.businessName?.trim()) {
+    return { code: 'business', message: 'Please enter your business name.' };
+  }
+  if (!body.message?.trim()) {
+    return { code: 'message', message: 'Please tell us a bit about your business.' };
+  }
+  return null;
+}
+
+function isFormPost(request: Request): boolean {
+  const type = (request.headers.get('content-type') || '').toLowerCase();
+  return type.startsWith('application/x-www-form-urlencoded') || type.startsWith('multipart/form-data');
+}
+
+/**
+ * Plain HTML POST from the contact form, used when the page's JavaScript has
+ * not loaded yet (or is off). Same validation and CRM push as the JSON path,
+ * but answers with a 303 redirect back to /contact instead of JSON. Only a
+ * status code goes in the URL, never the visitor's details.
+ */
+async function handleFormPost(request: Request): Promise<Response> {
+  const origin = new URL(request.url).origin;
+  const redirectTo = (query: string) => Response.redirect(new URL(`/contact?${query}#contact-form`, origin), 303);
+
+  let body: ContactBody;
+  try {
+    const form = await request.formData();
+    const field = (key: string) => {
+      const value = form.get(key);
+      return typeof value === 'string' ? value : '';
+    };
+    body = {
+      name: field('name'),
+      email: field('email').trim(),
+      phone: field('phone'),
+      businessName: field('businessName'),
+      service: field('service'),
+      message: field('message'),
+      smsConsent: form.get('smsConsent') === 'on',
+    };
+  } catch {
+    return redirectTo('error=invalid');
+  }
+
+  const invalid = validate(body);
+  if (invalid) return redirectTo(`error=${invalid.code}`);
+
+  try {
+    const result = await createGhlContact(body);
+    if (!result.ok) return redirectTo('error=server');
+    return redirectTo('sent=1');
+  } catch (err) {
+    console.error('[contact] unexpected error', err);
+    return redirectTo('error=server');
+  }
+}
+
 export async function POST(request: Request) {
+  if (isFormPost(request)) return handleFormPost(request);
+
   let body: ContactBody;
   try {
     body = (await request.json()) as ContactBody;
@@ -102,17 +172,9 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: 'Invalid request.' }, { status: 400 });
   }
 
-  if (!body.email || !EMAIL_RE.test(body.email)) {
-    return Response.json({ ok: false, error: 'Please enter a valid email address.' }, { status: 400 });
-  }
-  if (!body.name?.trim()) {
-    return Response.json({ ok: false, error: 'Please enter your name.' }, { status: 400 });
-  }
-  if (!body.businessName?.trim()) {
-    return Response.json({ ok: false, error: 'Please enter your business name.' }, { status: 400 });
-  }
-  if (!body.message?.trim()) {
-    return Response.json({ ok: false, error: 'Please tell us a bit about your business.' }, { status: 400 });
+  const invalid = validate(body);
+  if (invalid) {
+    return Response.json({ ok: false, error: invalid.message }, { status: 400 });
   }
 
   try {
