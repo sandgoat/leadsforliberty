@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { trackGenerateLead } from '../lib/analytics';
 
 const inputStyle: React.CSSProperties = {
   borderColor: '#d1d5db',
@@ -11,9 +12,29 @@ const inputStyle: React.CSSProperties = {
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
-export default function ContactForm() {
-  const [status, setStatus] = useState<Status>('idle');
-  const [error, setError] = useState<string | null>(null);
+/**
+ * `sent` and `initialError` come from /contact?sent=1 or ?error=..., which is
+ * where /api/contact redirects a plain (no-JavaScript) form post.
+ */
+export default function ContactForm({ sent = false, initialError = null }: { sent?: boolean; initialError?: string | null }) {
+  const [status, setStatus] = useState<Status>(sent ? 'success' : initialError ? 'error' : 'idle');
+  const [error, setError] = useState<string | null>(initialError);
+
+  // A no-JS post landed here as /contact?sent=1 or ?error=... Count the lead
+  // only if /api/contact set its one-time cookie (so an opened link does not
+  // count), clear it, and drop the flags so a refresh does not repeat either.
+  useEffect(() => {
+    if (!sent && !initialError) return;
+    if (sent && document.cookie.split('; ').includes('lfl_lead_sent=1')) {
+      document.cookie = 'lfl_lead_sent=; Max-Age=0; Path=/contact; SameSite=Lax';
+      trackGenerateLead('contact');
+    }
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has('sent') && !url.searchParams.has('error')) return;
+    url.searchParams.delete('sent');
+    url.searchParams.delete('error');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+  }, [sent, initialError]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -44,6 +65,7 @@ export default function ContactForm() {
         setStatus('error');
         return;
       }
+      trackGenerateLead('contact');
       setStatus('success');
       form.reset();
     } catch {
@@ -74,7 +96,7 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} aria-label="Contact form" className="space-y-5">
+    <form onSubmit={handleSubmit} action="/api/contact" method="post" aria-label="Contact form" className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
           <label htmlFor="contact-name" className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--iron)', fontFamily: 'var(--font-sans)' }}>
