@@ -299,7 +299,7 @@ export default function HomePage() {
 
           {/* Right: live calendar-booking demo */}
           <div className="flex justify-center lg:justify-end">
-            <CalendarDemo />
+            <CalendarDemo asOf={new Date().toDateString()} />
           </div>
         </div>
       </section>

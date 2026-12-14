@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { CaretLeft, CaretRight, TrendUp, TrendDown } from '@phosphor-icons/react';
 
@@ -15,12 +15,27 @@ type Event = {
 };
 
 const dayHeads = [
-  { label: 'MON', date: 15 },
-  { label: 'TUE', date: 16 },
-  { label: 'WED', date: 17 },
-  { label: 'THU', date: 18 },
+  { label: 'MON' },
+  { label: 'TUE' },
+  { label: 'WED' },
+  { label: 'THU' },
 ];
-const TODAY = 1; // Tue
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+const noSubscribe = () => () => {};
+
+/** Mon–Thu of the current week (from Friday on, the coming week), so the demo never shows a stale month. */
+function weekOf(d: Date) {
+  const day = d.getDay(); // 0 Sun … 6 Sat
+  const toMonday = day === 0 ? 1 : day >= 5 ? 8 - day : 1 - day;
+  const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + toMonday);
+  const dates = [0, 1, 2, 3].map((i) => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i).getDate());
+  return {
+    month: `${MONTHS[monday.getMonth()]} ${monday.getFullYear()}`,
+    dates,
+    today: toMonday === 1 - day ? day - 1 : -1, // highlight today only when it is Mon–Thu
+  };
+}
 const times = ['9 AM', '10', '11', '12 PM', '1', '2', '3'];
 
 /* Google Calendar event palette. Order = fill order. */
@@ -45,10 +60,14 @@ const END_PAUSE_MS = 1900; // admire the fully-booked state before looping
  * "$18K booked" (navy), then clears and replays. Reduced-motion shows the
  * final booked state with no animation.
  */
-export default function CalendarDemo() {
+export default function CalendarDemo({ asOf }: { asOf: string }) {
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const [progress, setProgress] = useState(reduced ? 1 : 0);
+  // Always 0 on the first render so server and client match; the effect sets it.
+  const [progress, setProgress] = useState(0);
+  // The server renders the week of its own date (asOf); after hydration the browser switches to today's week.
+  const day = useSyncExternalStore(noSubscribe, () => new Date().toDateString(), () => asOf);
+  const week = weekOf(new Date(day));
 
   useEffect(() => {
     if (reduced) {
@@ -116,7 +135,7 @@ export default function CalendarDemo() {
             <CaretLeft size={17} color="#5f6368" weight="bold" aria-hidden="true" />
             <CaretRight size={17} color="#5f6368" weight="bold" aria-hidden="true" />
             <span className="font-body" style={{ fontSize: '1.125rem', fontWeight: 500, color: '#3c4043' }}>
-              June 2026
+              {week.month}
             </span>
           </div>
           <div className="flex items-center" style={{ gap: '9px' }}>
@@ -163,7 +182,7 @@ export default function CalendarDemo() {
 
           {/* Day headers */}
           {dayHeads.map((d, c) => {
-            const isToday = c === TODAY;
+            const isToday = c === week.today;
             return (
               <div
                 key={d.label}
@@ -188,7 +207,7 @@ export default function CalendarDemo() {
                     color: isToday ? '#fff' : '#3c4043',
                   }}
                 >
-                  {d.date}
+                  {week.dates[c]}
                 </span>
               </div>
             );
