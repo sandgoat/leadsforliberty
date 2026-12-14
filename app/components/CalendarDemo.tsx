@@ -40,8 +40,16 @@ function weekOf(d: Date) {
   const toMonday = day === 0 ? 1 : day >= 5 ? 8 - day : 1 - day;
   const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + toMonday);
   const dates = [0, 1, 2, 3].map((i) => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i).getDate());
+  const thursday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 3);
+  const short = (x: Date) => MONTHS[x.getMonth()].slice(0, 3);
+  // A week that crosses months reads like Google Calendar: "Nov – Dec 2026" (or "Dec 2026 – Jan 2027").
+  const month = thursday.getMonth() === monday.getMonth()
+    ? `${MONTHS[monday.getMonth()]} ${monday.getFullYear()}`
+    : thursday.getFullYear() === monday.getFullYear()
+      ? `${short(monday)} – ${short(thursday)} ${monday.getFullYear()}`
+      : `${short(monday)} ${monday.getFullYear()} – ${short(thursday)} ${thursday.getFullYear()}`;
   return {
-    month: `${MONTHS[monday.getMonth()]} ${monday.getFullYear()}`,
+    month,
     dates,
     today: toMonday === 1 - day ? day - 1 : -1, // highlight today only when it is Mon–Thu
   };
@@ -283,7 +291,7 @@ export default function CalendarDemo({ asOf }: { asOf: string }) {
                   opacity: shown ? 1 : 0,
                   transform: shown ? 'scale(1)' : 'scale(0.85)',
                   transformOrigin: 'center top',
-                  transition: 'opacity 0.35s ease, transform 0.35s ease',
+                  transition: reduced ? 'none' : 'opacity 0.35s ease, transform 0.35s ease',
                 }}
               >
                 <span
