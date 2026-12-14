@@ -34,6 +34,7 @@ import CountUp from './components/CountUp';
 import Reveal from './components/Reveal';
 import CalendarDemo from './components/CalendarDemo';
 import AuditInput from './components/AuditInput';
+import Image from 'next/image';
 
 type Stat = {
   value: number;
@@ -580,7 +581,18 @@ export default function HomePage() {
       {/* SECTION 7: TESTIMONIALS */}
       <MotionSection aria-label="Founding clients" className="bg-linen section-sm">
         <div className="page-container">
-          <div className="p-8 bg-stone rounded-[10px] border border-warm-border md:flex md:items-center md:justify-between md:gap-8">
+          <div className="overflow-hidden bg-stone rounded-[10px] border border-warm-border md:grid md:grid-cols-[2fr_3fr] md:items-stretch">
+            <div className="relative aspect-[16/9] md:aspect-auto md:min-h-[260px]">
+              <Image
+                src="/images/hill-country/main-street.webp"
+                alt="Limestone storefronts on a small-town main street in the Texas Hill Country"
+                fill
+                sizes="(min-width: 768px) 40vw, 100vw"
+                quality={70}
+                className="object-cover"
+              />
+            </div>
+            <div className="p-8 md:flex md:flex-col md:justify-center md:items-start md:gap-6">
             <div className="max-w-prose">
               <h2
                 className="font-display text-4xl font-bold mb-4 text-navy"
@@ -600,6 +612,7 @@ export default function HomePage() {
             >
               Book a call
             </Link>
+            </div>
           </div>
         </div>
       </MotionSection>

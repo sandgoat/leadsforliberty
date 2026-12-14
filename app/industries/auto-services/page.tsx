@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 export default function AutoServicesPage() {
   return (
     <IndustryPageLayout
+      heroImage="/images/hill-country/auto-services.webp"
       industry="Auto Services"
       heroHeadline="Capture Every Auto Shop Call, and Book It on Your Calendar"
       heroSubhead="Keep your bay full by turning every call and text into a booked appointment, automatically."

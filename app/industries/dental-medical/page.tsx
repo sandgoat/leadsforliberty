@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 export default function DentalMedicalPage() {
   return (
     <IndustryPageLayout
+      heroImage="/images/hill-country/dental-medical.webp"
       industry="Dental & Medical"
       heroHeadline="Capture Every Patient Inquiry, and Book It on Your Calendar"
       heroSubhead="Turn every call, text, and message into a booked appointment, automatically."
