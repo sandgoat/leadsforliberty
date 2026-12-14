@@ -588,30 +588,29 @@ export default function HomePage() {
                 alt="Limestone storefronts on a small-town main street in the Texas Hill Country"
                 fill
                 sizes="(min-width: 768px) 40vw, 100vw"
-                quality={70}
                 className="object-cover"
               />
             </div>
             <div className="p-8 md:flex md:flex-col md:justify-center md:items-start md:gap-6">
-            <div className="max-w-prose">
-              <h2
-                className="font-display text-4xl font-bold mb-4 text-navy"
-                style={{ lineHeight: 1.1 }}
+              <div className="max-w-prose">
+                <h2
+                  className="font-display text-4xl font-bold mb-4 text-navy"
+                  style={{ lineHeight: 1.1 }}
+                >
+                  Become a founding client
+                </h2>
+                <p className="font-body text-base text-warm-gray">
+                  We are onboarding our first clients now, so there are no reviews
+                  to show yet. Founding clients get their first month free while we
+                  build their system with them.
+                </p>
+              </div>
+              <Link
+                href="/book"
+                className="btn-primary mt-6 md:mt-0 shrink-0"
               >
-                Become a founding client
-              </h2>
-              <p className="font-body text-base text-warm-gray">
-                We are onboarding our first clients now, so there are no reviews
-                to show yet. Founding clients get their first month free while we
-                build their system with them.
-              </p>
-            </div>
-            <Link
-              href="/book"
-              className="btn-primary mt-6 md:mt-0 shrink-0"
-            >
-              Book a call
-            </Link>
+                Book a call
+              </Link>
             </div>
           </div>
         </div>

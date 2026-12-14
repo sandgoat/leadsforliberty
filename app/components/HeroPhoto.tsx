@@ -12,9 +12,8 @@ export default function HeroPhoto({ src, position = "center" }: { src: string; p
         src={src}
         alt=""
         fill
-        priority
+        preload
         sizes="100vw"
-        quality={70}
         className="object-cover"
         style={{ objectPosition: position }}
       />
