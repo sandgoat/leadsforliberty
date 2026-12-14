@@ -214,6 +214,9 @@ const faqs: FAQ[] = [
   },
 ];
 
+// Rebuilt hourly so the calendar demo's server-rendered week stays current.
+export const revalidate = 3600;
+
 export default function HomePage() {
   return (
     <>

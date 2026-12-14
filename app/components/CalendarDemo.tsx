@@ -22,7 +22,17 @@ const dayHeads = [
 ];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-const noSubscribe = () => () => {};
+/** Re-reads the date at the next local midnight, so a page left open overnight moves to the new day. */
+function subscribeToMidnight(onChange: () => void) {
+  let t: ReturnType<typeof setTimeout>;
+  const arm = () => {
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    t = setTimeout(() => { onChange(); arm(); }, next.getTime() - now.getTime() + 1000);
+  };
+  arm();
+  return () => clearTimeout(t);
+}
 
 /** Mon–Thu of the current week (from Friday on, the coming week), so the demo never shows a stale month. */
 function weekOf(d: Date) {
@@ -66,7 +76,7 @@ export default function CalendarDemo({ asOf }: { asOf: string }) {
   // Always 0 on the first render so server and client match; the effect sets it.
   const [progress, setProgress] = useState(0);
   // The server renders the week of its own date (asOf); after hydration the browser switches to today's week.
-  const day = useSyncExternalStore(noSubscribe, () => new Date().toDateString(), () => asOf);
+  const day = useSyncExternalStore(subscribeToMidnight, () => new Date().toDateString(), () => asOf);
   const week = weekOf(new Date(day));
 
   useEffect(() => {
