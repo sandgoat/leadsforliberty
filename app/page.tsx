@@ -214,6 +214,9 @@ const faqs: FAQ[] = [
   },
 ];
 
+// Rebuilt hourly so the calendar demo's server-rendered week stays current.
+export const revalidate = 3600;
+
 export default function HomePage() {
   return (
     <>
@@ -299,7 +302,7 @@ export default function HomePage() {
 
           {/* Right: live calendar-booking demo */}
           <div className="flex justify-center lg:justify-end">
-            <CalendarDemo />
+            <CalendarDemo asOf={new Date().toDateString()} />
           </div>
         </div>
       </section>

@@ -25,9 +25,14 @@ export default function Reveal({ children, delay = 0, y = 18, className, style }
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement | null>(null);
   const [shown, setShown] = useState(false);
+  // Starts false on both server and client so hydration matches; set after mount.
+  // (Branching the first render on `reduced` left the server's opacity:0 in place
+  // for reduced-motion users, so the text never appeared.)
+  const [instant, setInstant] = useState(false);
 
   useEffect(() => {
     if (reduced) {
+      setInstant(true);
       setShown(true);
       return;
     }
@@ -56,14 +61,14 @@ export default function Reveal({ children, delay = 0, y = 18, className, style }
     };
   }, [reduced]);
 
-  const motionStyle: CSSProperties = reduced
-    ? {}
-    : {
-        opacity: shown ? 1 : 0,
-        transform: shown ? 'translateY(0)' : `translateY(${y}px)`,
-        transition: `opacity 0.6s cubic-bezier(0.22,1,0.36,1) ${delay}s, transform 0.6s cubic-bezier(0.22,1,0.36,1) ${delay}s`,
-        willChange: 'opacity, transform',
-      };
+  const motionStyle: CSSProperties = {
+    opacity: shown ? 1 : 0,
+    transform: shown ? 'translateY(0)' : `translateY(${y}px)`,
+    transition: instant
+      ? 'none'
+      : `opacity 0.6s cubic-bezier(0.22,1,0.36,1) ${delay}s, transform 0.6s cubic-bezier(0.22,1,0.36,1) ${delay}s`,
+    willChange: shown ? undefined : 'opacity, transform',
+  };
 
   return (
     <div ref={ref} className={className} style={{ ...motionStyle, ...style }}>

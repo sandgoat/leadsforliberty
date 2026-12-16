@@ -28,7 +28,8 @@ export default function CountUp({
 }: Props) {
   const reduced = useReducedMotion();
   const ref = useRef<HTMLSpanElement | null>(null);
-  const [display, setDisplay] = useState(reduced ? value : 0);
+  // Always 0 on the first render so server and client match; the effect sets the real value.
+  const [display, setDisplay] = useState(0);
 
   useEffect(() => {
     if (reduced) {
