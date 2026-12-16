@@ -263,8 +263,10 @@ body {
     text-underline-offset: 2px;
   }
 
+  /* Thicker underline rather than a color change: several links set an
+     inline color, which would beat a hover color and look inconsistent. */
   .prose a:hover {
-    color: var(--independence-red);
+    text-decoration-thickness: 2px;
   }
 
   .prose code {
