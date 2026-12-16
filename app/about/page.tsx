@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ElementType } from "react";
 import Link from "next/link";
+import HeroPhoto from "@/app/components/HeroPhoto";
 import {
   Handshake,
   ChartLineUp,
@@ -41,9 +42,10 @@ export default function AboutPage() {
   return (
     <div className="bg-parchment min-h-screen font-sans">
       {/* ── 1. Hero ─────────────────────────────────────────────────────── */}
-      <section className="bg-liberty-blue text-white py-20 px-4">
+      <section className="relative isolate overflow-hidden bg-liberty-blue text-white py-20 px-4">
+        <HeroPhoto src="/images/hill-country/office.webp" />
         <div className="max-w-4xl mx-auto text-center">
-          <p className="text-eagle-gold font-semibold tracking-widest text-sm uppercase mb-3">
+          <p className="text-[#EBC86E] font-semibold tracking-widest text-sm uppercase mb-3">
             About Us
           </p>
           <h1 className="font-serif text-4xl md:text-5xl font-bold mb-5 leading-tight">

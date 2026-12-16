@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import Reveal from "./Reveal";
+import HeroPhoto from "./HeroPhoto";
 
 export interface RecommendedService {
   name: string;
@@ -21,6 +22,8 @@ export interface IndustryPageProps {
   recommendedServices: RecommendedService[];
   stat: string;
   faqs: IndustryFAQ[];
+  /** Hill Country photo behind the hero, from /public/images/hill-country/. */
+  heroImage?: string;
 }
 
 const PAIN_EMOJIS = ["⚠️", "📉", "🔍", "💸", "📞"];
@@ -33,14 +36,16 @@ export default function IndustryPageLayout({
   recommendedServices,
   stat,
   faqs,
+  heroImage = "/images/hill-country/main-street.webp",
 }: IndustryPageProps) {
   return (
     <div className="bg-parchment min-h-screen font-sans">
       {/* ── 1. Hero ─────────────────────────────────────────────────────── */}
-      <section className="bg-liberty-blue text-white py-24 px-4">
+      <section className="relative isolate overflow-hidden bg-liberty-blue text-white py-24 px-4">
+        <HeroPhoto src={heroImage} />
         <div className="max-w-4xl mx-auto text-center">
           <Reveal>
-            <p className="text-eagle-gold font-semibold tracking-widest text-sm uppercase mb-3">
+            <p className="text-[#EBC86E] font-semibold tracking-widest text-sm uppercase mb-3">
               {industry}
             </p>
           </Reveal>

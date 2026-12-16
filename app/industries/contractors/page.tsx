@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 export default function ContractorsPage() {
   return (
     <IndustryPageLayout
+      heroImage="/images/hill-country/contractors.webp"
       industry="Contractors"
       heroHeadline="Capture Every Contractor Inquiry, and Book the Estimate on Your Calendar"
       heroSubhead="Stop letting inquiries slip. Turn every call and text into a booked estimate."

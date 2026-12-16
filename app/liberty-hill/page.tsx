@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import HeroPhoto from "@/app/components/HeroPhoto";
 import {
   Check,
   MapTrifold,
@@ -44,9 +45,10 @@ export default function LibertyHillPage() {
   return (
     <div className="bg-parchment min-h-screen font-sans">
       {/* ── 1. Hero ─────────────────────────────────────────────────────── */}
-      <section className="bg-liberty-blue text-white py-20 px-4">
+      <section className="relative isolate overflow-hidden bg-liberty-blue text-white py-20 px-4">
+        <HeroPhoto src="/images/hill-country/main-street.webp" />
         <div className="max-w-4xl mx-auto text-center">
-          <p className="text-eagle-gold font-semibold tracking-widest text-sm uppercase mb-3">
+          <p className="text-[#EBC86E] font-semibold tracking-widest text-sm uppercase mb-3">
             Proudly Built in Liberty Hill, TX 78642
           </p>
           <h1 className="font-serif text-4xl md:text-5xl font-bold mb-5 leading-tight">

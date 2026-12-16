@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 export default function HomeServicesPage() {
   return (
     <IndustryPageLayout
+      heroImage="/images/hill-country/home-services.webp"
       industry="Home Services"
       heroHeadline="Capture Every Home Service Call, and Book the Job on Your Calendar"
       heroSubhead="Every call, missed call, and text turned into a booked job, automatically."

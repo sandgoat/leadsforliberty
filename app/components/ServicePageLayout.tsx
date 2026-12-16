@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import Reveal from "./Reveal";
+import HeroPhoto from "./HeroPhoto";
 
 export interface ServiceFAQ {
   q: string;
@@ -16,6 +17,8 @@ export interface ServicePageProps {
   whyItMatters: string[];
   stat: string;
   faqs: ServiceFAQ[];
+  /** Hill Country photo behind the hero, from /public/images/hill-country/. */
+  heroImage?: string;
 }
 
 export default function ServicePageLayout({
@@ -27,14 +30,16 @@ export default function ServicePageLayout({
   whyItMatters,
   stat,
   faqs,
+  heroImage = "/images/hill-country/storefront-dusk.webp",
 }: ServicePageProps) {
   return (
     <div className="bg-parchment min-h-screen font-sans">
       {/* Hero */}
-      <section className="bg-liberty-blue text-white py-24 px-4">
+      <section className="relative isolate overflow-hidden bg-liberty-blue text-white py-24 px-4">
+        <HeroPhoto src={heroImage} />
         <div className="max-w-4xl mx-auto text-center">
           <Reveal>
-            <p className="text-eagle-gold font-semibold tracking-widest text-sm uppercase mb-3">
+            <p className="text-[#EBC86E] font-semibold tracking-widest text-sm uppercase mb-3">
               {label}
             </p>
           </Reveal>

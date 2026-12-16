@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 export default function RealEstatePage() {
   return (
     <IndustryPageLayout
+      heroImage="/images/hill-country/real-estate.webp"
       industry="Real Estate"
       heroHeadline="Capture Every Buyer and Seller Inquiry, and Book It on Your Calendar"
       heroSubhead="Respond to every call, text, and message in seconds, and turn it into a booked showing."

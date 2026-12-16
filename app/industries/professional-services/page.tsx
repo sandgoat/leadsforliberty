@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 export default function ProfessionalServicesPage() {
   return (
     <IndustryPageLayout
+      heroImage="/images/hill-country/professional-services.webp"
       industry="Professional Services"
       heroHeadline="Capture Every Client Inquiry, and Book It on Your Calendar"
       heroSubhead="Turn every call, text, and message into a booked consultation, automatically."
