@@ -149,7 +149,7 @@ export default async function ResourcesPage({
           <h1
             id="resources-hero-heading"
             style={{ color: "var(--liberty-blue)", fontFamily: "var(--font-serif)" }}
-            className="mb-5"
+            className="text-4xl md:text-5xl font-bold leading-tight mb-5"
           >
             The Capture and Booking Resource Library
           </h1>
@@ -317,7 +317,7 @@ export default async function ResourcesPage({
           <EnvelopeSimple size={40} weight="duotone" className="block mb-4 mx-auto text-white" aria-hidden="true" />
           <h2
             id="newsletter-heading"
-            className="text-white mb-3"
+            className="text-white text-3xl md:text-4xl font-bold leading-tight mb-3"
             style={{ fontFamily: "var(--font-serif)" }}
           >
             Get Our Weekly Capture and Booking Tips

@@ -97,7 +97,7 @@ export default function CaseStudiesPage() {
           </p>
           <h1
             id="cs-hero-heading"
-            className="text-white mb-6"
+            className="text-white text-4xl md:text-5xl font-bold leading-tight mb-6"
             style={{ fontFamily: "var(--font-serif)" }}
           >
             Every Inquiry Captured. Every Appointment Booked.
@@ -295,7 +295,7 @@ export default function CaseStudiesPage() {
           <Trophy size={40} weight="duotone" className="mb-4 block mx-auto text-white" aria-hidden="true" />
           <h2
             id="cs-cta-heading"
-            className="text-white mb-4"
+            className="text-white text-3xl md:text-4xl font-bold leading-tight mb-4"
             style={{ fontFamily: "var(--font-serif)" }}
           >
             Want to Be Our Next Case Study?
