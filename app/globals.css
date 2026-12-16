@@ -87,6 +87,28 @@
   }
 }
 
+/* Section titles on book, case studies and resources. The pages used these
+   class names before they were defined, so the titles showed at body size. */
+@layer components {
+  .section-heading {
+    font-family: var(--font-serif);
+    font-size: 1.875rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--liberty-blue);
+  }
+
+  .section-heading.centered {
+    text-align: center;
+  }
+
+  @media (min-width: 768px) {
+    .section-heading {
+      font-size: 2.25rem;
+    }
+  }
+}
+
 html {
   scroll-behavior: smooth;
   font-family: var(--font-outfit), system-ui, sans-serif;

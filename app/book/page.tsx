@@ -32,7 +32,7 @@ export default function BookPage() {
           </p>
           <h1
             id="book-hero-heading"
-            className="text-white mb-5"
+            className="text-white text-4xl md:text-5xl font-bold leading-tight mb-5"
             style={{ fontFamily: "var(--font-serif)" }}
           >
             Book Your Free 30-Minute Walkthrough

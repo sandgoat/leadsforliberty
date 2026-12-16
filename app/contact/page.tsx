@@ -43,7 +43,7 @@ export default async function ContactPage({
           </p>
           <h1
             id="contact-hero-heading"
-            className="text-white mb-5"
+            className="text-white text-4xl md:text-5xl font-bold leading-tight mb-5"
             style={{ fontFamily: "var(--font-serif)" }}
           >
             Let&apos;s Get Every Inquiry Booked.
