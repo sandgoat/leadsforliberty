@@ -314,7 +314,8 @@ export default function CaseStudiesPage() {
             </Link>
             <Link
               href="/pricing"
-              className="btn-secondary btn-inverted btn-lg"
+              className="btn-outline"
+              style={{ color: "#ffffff", borderColor: "rgba(255,255,255,0.7)" }}
             >
               View Pricing
             </Link>

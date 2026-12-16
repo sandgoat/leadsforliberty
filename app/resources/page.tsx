@@ -142,7 +142,7 @@ export default async function ResourcesPage({
         <div className="mx-auto max-w-3xl">
           <p
             className="text-sm font-semibold uppercase tracking-widest mb-3"
-            style={{ color: "var(--eagle-gold)", fontFamily: "var(--font-sans)" }}
+            style={{ color: "var(--color-crimson)", fontFamily: "var(--font-sans)" }}
           >
             Free Resources
           </p>
@@ -172,7 +172,7 @@ export default async function ResourcesPage({
         <div className="mx-auto max-w-6xl">
           <p
             className="text-xs font-semibold uppercase tracking-widest mb-5"
-            style={{ color: "var(--eagle-gold)", fontFamily: "var(--font-sans)" }}
+            style={{ color: "var(--color-crimson)", fontFamily: "var(--font-sans)" }}
           >
             Featured Article
           </p>
@@ -233,7 +233,7 @@ export default async function ResourcesPage({
                 {/* Article pages are not published yet; no link until /resources/[slug] exists (was a 404). */}
                 <span
                   className="text-sm font-semibold uppercase tracking-widest"
-                  style={{ color: "var(--eagle-gold)", fontFamily: "var(--font-sans)" }}
+                  style={{ color: "var(--color-crimson)", fontFamily: "var(--font-sans)" }}
                 >
                   Coming Soon
                 </span>

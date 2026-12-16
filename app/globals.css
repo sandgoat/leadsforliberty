@@ -51,6 +51,17 @@
 /* Header stack height — announcement bar (32px) + header (74px) */
 :root {
   --header-stack-h: 106px;
+
+  /* Short names for the legacy palette. Contact, case studies, resources,
+     the legal pages and ContactForm use var(--liberty-blue), var(--iron) and
+     so on in inline styles, but @theme only emits the --color-* names, so
+     those lookups failed: hero backgrounds dropped out and their white text
+     sat on the light page. Point the short names at the theme colors. */
+  --liberty-blue: var(--color-liberty-blue);
+  --independence-red: var(--color-independence-red);
+  --eagle-gold: var(--color-eagle-gold);
+  --parchment: var(--color-parchment);
+  --iron: var(--color-iron);
 }
 
 /* Announcement bar may wrap to 2 lines on narrow phones */
