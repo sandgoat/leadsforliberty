@@ -11,7 +11,7 @@ const navLinks = [
 ];
 
 const PHONE = "(559) 349-6165";
-const PHONE_HREF = "tel:+151****0100";
+const PHONE_HREF = "tel:+15593496165";
 
 export default function SiteNav() {
   const [menuOpen, setMenuOpen] = useState(false);

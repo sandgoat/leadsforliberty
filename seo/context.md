@@ -1,6 +1,6 @@
 # SEO context: leadsforliberty.com
 
-Last updated 2026-11-24. Every fact below names its source. Anything put on the site must trace back to this file.
+Last updated 2026-12-28. Every fact below names its source. Anything put on the site must trace back to this file.
 
 ## Offer
 - Done-for-you lead-capture and calendar-booking system for appointment-based service businesses. Captures the calls, missed calls, texts, emails, DMs and forms a business already gets and books them. It is not a lead-generation (new-demand) offer. Source: `app/layout.tsx` (default description), homepage `app/page.tsx`.
@@ -28,17 +28,17 @@ Last updated 2026-11-24. Every fact below names its source. Anything put on the 
 
 ## Conversion
 - Primary: call request on `/book` (form emailed via Resend; the GoHighLevel calendar embed was removed in December 2026). Secondary: `/contact` form, `/audit` (noindex), phone. The GoHighLevel chat widget and the `/demo` voice demo page were removed in December 2026 (`/demo` redirects to `/services/voice-ai`).
-- GA4 key events configured: `close_convert_lead`, `qualify_lead`, `purchase` (OpenSEO GA measurement health, 2026-11-24). Not verified that any of them fires on a `/book` booking.
+- Forms send the GA4 event `generate_lead` (`app/lib/analytics.ts`), but the configured key events are `close_convert_lead`, `qualify_lead`, `purchase` (OpenSEO GA measurement health, 2026-12-28). So zero key events does not mean zero leads. Phone taps are not tracked.
 - Never submit live forms in testing: they email real leads to the team inbox.
 
 ## Money pages
 - `/book`, `/the-offer`, `/pricing`, `/services/missed-call-text-back`, `/services/voice-ai`.
 
 ## Competitors
-- Not researched yet (paid SERP/keyword data unavailable on 2026-11-24, see log.md).
+- Seen in a free web search for contractor marketing and SEO in Liberty Hill (2026-12-28; not a Google rank check): 12amagency.com (Liberty Hill SEO and HVAC pages), codewcg.com (Liberty Hill SEO and lead generation pages), hookagency.com and sixthcitymarketing.com (contractor marketing, not local). Suade Marketing is listed on discoverlibertyhill.com.
 
 ## Technical facts
 - Next.js 16 App Router on Vercel; merge to main = production deploy.
-- Canonical host is `https://www.leadsforliberty.com` (`metadataBase` in `app/layout.tsx`). The apex `https://leadsforliberty.com` also serves 200 with no redirect (checked 2026-11-24).
-- Titles/descriptions live in each `page.tsx` `metadata`; canonicals self-reference via `alternates.canonical: "./"`; robots in `app/robots.ts`; sitemap is hand-listed in `app/sitemap.ts` (add every new indexable route there).
-- The Search Console property connected in OpenSEO is the URL-prefix `https://leadsforliberty.com/` (apex). Google treats apex URLs as alternates of www, so the property shows zero rows. See backlog item 1.
+- Canonical host is `https://www.leadsforliberty.com` (`metadataBase` in `app/layout.tsx`). The apex redirects to www with a 308 (`next.config.ts`, checked live 2026-12-28).
+- Titles/descriptions live in each `page.tsx` `metadata`; canonicals self-reference via `alternates.canonical: "./"`; robots in `app/robots.ts`; sitemap is hand-listed in `app/sitemap.ts` (add every new indexable route there, and update a page's date there when its content changes).
+- The Search Console property connected in OpenSEO is `https://www.leadsforliberty.com/` (first data 2026-11-24). Earlier notes about the apex property are out of date.
